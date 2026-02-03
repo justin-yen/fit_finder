@@ -3,9 +3,9 @@
 
 ---
 
-**Version:** 1.0  
-**Date:** February 2026  
-**Platform:** iOS (iPhone & iPad)  
+**Version:** 1.1
+**Date:** February 2026
+**Platform:** iOS (iPhone & iPad)
 **Status:** Draft - Pre-Development
 
 ---
@@ -31,7 +31,7 @@ Users can photograph or upload any outfit they admire and immediately find where
 
 ### 2.1 Product Description
 
-An iOS mobile application that combines computer vision, artificial intelligence, and e-commerce integration to identify clothing items from images and provide direct purchase links. The app uses Google Gemini API for outfit analysis and multiple reverse image search APIs to find exact or similar products available for purchase online.
+An iOS mobile application that combines computer vision, artificial intelligence, and e-commerce integration to identify clothing items from images and provide direct purchase links. The app uses Google Gemini API with Google Search grounding for both outfit analysis and product matching in a single API call.
 
 ### 2.2 Key Features
 
@@ -68,11 +68,9 @@ An iOS mobile application that combines computer vision, artificial intelligence
 
 #### Third-Party APIs
 
-- **Google Gemini API (Gemini Vision)** - Primary AI for outfit analysis and item identification
-- **Google Lens API (via SerpAPI)** - Primary reverse image search for exact product matching
-- **Bing Visual Search API** - Secondary reverse image search
-- **Pinterest Visual Search API** - Tertiary search, particularly for fashion items
-- **Google Vision API Product Search** - Optional for catalog-based matching
+- **Google Gemini API (Gemini 2.0 Flash)** - Primary AI for outfit analysis, item identification, AND product matching
+  - Uses Google Search grounding to find real product URLs and prices
+  - Single API call handles both analysis and product search
 
 ### 3.2 System Architecture Flow
 
@@ -80,13 +78,14 @@ An iOS mobile application that combines computer vision, artificial intelligence
 
 1. User uploads image via iOS app
 2. Image is uploaded to cloud storage and URL is generated
-3. Backend sends image to Gemini Vision API for outfit analysis
-4. Gemini identifies individual clothing items with descriptions and categories
-5. For each identified item, parallel reverse image searches are executed across multiple APIs
-6. Results are aggregated, ranked by confidence score and availability
-7. Product matches are stored in database with metadata
-8. Results are returned to iOS app for display
-9. Search history is automatically saved to user account
+3. Backend sends image to Gemini API with Google Search grounding enabled
+4. Gemini performs outfit analysis AND product search in a single call:
+   - Identifies individual clothing items with descriptions and categories
+   - Searches for matching products using Google Search grounding
+   - Returns product matches with real URLs, prices, and retailer info
+5. Product matches are stored in database with metadata
+6. Results are returned to iOS app for display
+7. Search history is automatically saved to user account
 
 ---
 
@@ -256,15 +255,13 @@ SavedSearch (many) ←→ (1) OutfitSearch
 #### 5.1.3 Product Matching & Search
 
 **Requirements:**
-- Integration with Google Lens API via SerpAPI as primary search engine
-- Secondary integration with Bing Visual Search API
-  - only use Bing if Google Lens doesn't yield any results
+- Gemini API with Google Search grounding for product matching (same API call as analysis)
 - Display exact matches with high confidence scores prominently
 - Show similar alternatives when exact matches are unavailable
 - Display product information: name, price, retailer, and product image
 - Confidence score indicator for each match (exact, high confidence, similar)
-- Stock availability indicator when available from API
-- Minimum 3 product matches per clothing item when available
+- Stock availability indicator when available
+- Target 3-5 product matches per clothing item when available
 - Indicate if a match result is exact match or a similar item
 - Handle cases where no matches are found with helpful messaging
 
@@ -488,19 +485,16 @@ Users should understand that:
 - Budget alerts for API spending (daily/weekly/monthly)
 - Tier limits for free vs. paid users
 - Optimization of image sizes before API calls
-- Batch processing where applicable
 
 **Estimated Costs:**
-- Google Gemini API: $0.002 - $0.01 per request
-- SerpAPI (Google Lens): $0.05 - $0.10 per search
-- Bing Visual Search: $0.03 - $0.08 per search
-- **Total per complete search:** $0.15 - $0.40
+- Google Gemini API (with Search grounding): $0.01 - $0.05 per request
+- **Total per complete search:** $0.01 - $0.05 (single API call)
 
 **Cost Optimization Strategies:**
 - Implement aggressive caching (similar images within 24 hours)
-- Progressive result loading (show partial results quickly)
 - User limits on free tier (e.g., 10 searches/month)
 - Premium subscription model for unlimited searches
+- Simplified architecture reduces costs vs. multiple API calls
 
 ---
 
@@ -526,12 +520,10 @@ Users should understand that:
 - Loading states and error handling
 
 #### Week 5-6: Search Integration
-- Google Lens API (SerpAPI) integration
-- Bing Visual Search integration
-- Product matching algorithm
-- Results aggregation and ranking
-- Confidence score calculation
+- Gemini Google Search grounding integration for product matching
+- Product matching and results parsing
 - Results caching implementation
+- Error handling and retry logic
 
 #### Week 7-8: Polish & Testing
 - In-app browser implementation
@@ -573,8 +565,7 @@ Users should understand that:
 ### 10.1 External Dependencies
 
 - Google Gemini API availability and pricing stability
-- SerpAPI (Google Lens) rate limits and costs
-- Bing Visual Search API availability
+- Google Search grounding feature availability
 - Cloud storage provider uptime (99.9% SLA)
 - Apple App Store approval process
 - Third-party API terms of service changes
@@ -616,23 +607,20 @@ Users should understand that:
 | Term | Definition |
 |------|------------|
 | Outfit Search | A single instance of a user uploading an image for analysis |
-| Product Match | A purchasable item found via reverse image search that matches a clothing item |
+| Product Match | A purchasable item found via AI search that matches a clothing item |
 | Exact Match | Product that appears to be the identical item shown in the uploaded image |
 | Confidence Score | Numerical value (0.0-1.0) indicating how well a product matches the original item |
-| Gemini Vision | Google's multimodal AI model capable of analyzing and understanding images |
-| Reverse Image Search | Technology that uses an image as input to find similar or identical images online |
+| Gemini | Google's multimodal AI model capable of analyzing images and searching for products |
+| Google Search Grounding | Gemini feature that enables real-time web search to find current product URLs and prices |
 | MVP | Minimum Viable Product - the initial version with core features only |
-| SerpAPI | Third-party API service that provides access to Google search results including Google Lens |
 
 ### 12.2 API Rate Limits & Pricing (Estimated)
 
 | Service | Rate Limit | Est. Cost Per Call |
 |---------|-----------|-------------------|
-| Google Gemini Vision | 60 requests/min | $0.002 - $0.01 |
-| SerpAPI (Google Lens) | 100 searches/hour | $0.05 - $0.10 |
-| Bing Visual Search | Varies by tier | $0.03 - $0.08 |
+| Google Gemini 2.0 Flash (with Search grounding) | 60 requests/min | $0.01 - $0.05 |
 
-**Note:** Estimated cost per complete search (including AI analysis and multiple reverse image searches): **$0.15 - $0.40**
+**Note:** Estimated cost per complete search (single Gemini API call with Search grounding): **$0.01 - $0.05**
 
 ### 12.3 Future Considerations (Post-MVP)
 
@@ -675,6 +663,7 @@ Users should understand that:
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | February 2026 | Product Team | Initial draft |
+| 1.1 | February 2026 | Product Team | Simplified to Gemini-only architecture (removed SerpAPI/Bing) |
 
 ---
 

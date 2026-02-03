@@ -35,16 +35,16 @@ This is a FastAPI backend for outfit recognition and product matching. The searc
 
 1. Client uploads image to S3 via presigned URL (`/uploads/presigned-url`)
 2. Client submits S3 image URL to `POST /search`
-3. `SearchOrchestrator` coordinates the pipeline:
+3. `SearchOrchestrator` calls Gemini (single API call):
    - Gemini Vision analyzes image → identifies clothing items
-   - For each item (in parallel): Google Lens search via SerpAPI
-   - If no results → Bing fallback
+   - Gemini uses Google Search grounding → finds matching products with real URLs
+   - Returns clothing items with product matches in one response
 4. Results persisted to PostgreSQL, returned to client
 
 ### Key Components
 
-- **`app/services/search_orchestrator.py`**: Core pipeline logic - coordinates Gemini analysis and parallel product searches
-- **`app/external/`**: API clients (Gemini, SerpAPI, Bing) - each is a singleton with async methods
+- **`app/services/search_orchestrator.py`**: Core pipeline logic - calls Gemini and persists results
+- **`app/external/gemini_client.py`**: Gemini Vision client with Google Search grounding for product matching
 - **`app/models/`**: SQLAlchemy models with relationships: `OutfitSearch` → `ClothingItem` → `ProductMatch`
 - **`app/core/config.py`**: Pydantic Settings loads all env vars, cached via `@lru_cache`
 
