@@ -28,7 +28,7 @@ def upgrade() -> None:
     search_status_enum.create(op.get_bind(), checkfirst=True)
 
     match_source_enum = postgresql.ENUM(
-        "google_lens", "bing",
+        "google_lens", "bing", "gemini",
         name="matchsource",
         create_type=True,
     )
